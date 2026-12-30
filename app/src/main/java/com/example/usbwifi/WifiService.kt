@@ -111,15 +111,15 @@ class WifiService : VpnService() {
             .addTransportType(t)
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
-        try { c.registerNetworkCallback(req(NetworkCapabilities.TRANSPORT_CELLULAR), cellCb) } catch (e: Exception) { log(loc("Mobil veri izlenemiyor: ${e.message}", "Cannot monitor mobile data: ${e.message}")) }
-        try { c.registerNetworkCallback(req(NetworkCapabilities.TRANSPORT_WIFI), wifiCb) } catch (e: Exception) { log(loc("Dahili Wi-Fi izlenemiyor: ${e.message}", "Cannot monitor built-in Wi-Fi: ${e.message}")) }
+        try { c.registerNetworkCallback(req(NetworkCapabilities.TRANSPORT_CELLULAR), cellCb) } catch (e: Exception) { log(loc("Mobil veri izlenemiyor: ${e.message}", "Cannot monitor mobile data: ${e.message}", "无法监控移动数据：${e.message}")) }
+        try { c.registerNetworkCallback(req(NetworkCapabilities.TRANSPORT_WIFI), wifiCb) } catch (e: Exception) { log(loc("Dahili Wi-Fi izlenemiyor: ${e.message}", "Cannot monitor built-in Wi-Fi: ${e.message}", "无法监控内置 Wi-Fi：${e.message}")) }
         // Kendi VPN ağımız (aynı anda yalnızca bir VPN çalışabilir)
         try {
             c.registerNetworkCallback(NetworkRequest.Builder()
                 .addTransportType(NetworkCapabilities.TRANSPORT_VPN)
                 .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
                 .build(), vpnCb)
-        } catch (e: Exception) { log(loc("VPN ağı izlenemiyor: ${e.message}", "Cannot monitor VPN network: ${e.message}")) }
+        } catch (e: Exception) { log(loc("VPN ağı izlenemiyor: ${e.message}", "Cannot monitor VPN network: ${e.message}", "无法监控 VPN 网络：${e.message}")) }
     }
 
     private fun unregisterTrackers() {
@@ -157,9 +157,9 @@ class WifiService : VpnService() {
         val src = NetworkStore.vpnSource(this)
         val u = underlyingNetworks()
         return when (src) {
-            NetworkStore.SRC_CELL -> if (u != null) loc("Mobil veri", "Mobile data") else loc("Mobil veri (bulunamadı → otomatik)", "Mobile data (not found → automatic)")
-            NetworkStore.SRC_WIFI -> if (u != null) loc("Dahili Wi-Fi", "Built-in Wi-Fi") else loc("Dahili Wi-Fi (bulunamadı → otomatik)", "Built-in Wi-Fi (not found → automatic)")
-            else -> if (u != null) loc("Otomatik · uyumluluk modu", "Automatic · compatibility mode") else loc("Otomatik", "Automatic")
+            NetworkStore.SRC_CELL -> if (u != null) loc("Mobil veri", "Mobile data", "移动数据") else loc("Mobil veri (bulunamadı → otomatik)", "Mobile data (not found → automatic)", "移动数据（未找到 → 自动）")
+            NetworkStore.SRC_WIFI -> if (u != null) loc("Dahili Wi-Fi", "Built-in Wi-Fi", "内置 Wi-Fi") else loc("Dahili Wi-Fi (bulunamadı → otomatik)", "Built-in Wi-Fi (not found → automatic)", "内置 Wi-Fi（未找到 → 自动）")
+            else -> if (u != null) loc("Otomatik · uyumluluk modu", "Automatic · compatibility mode", "自动 · 兼容模式") else loc("Otomatik", "Automatic", "自动")
         }
     }
 
@@ -169,7 +169,7 @@ class WifiService : VpnService() {
         WifiState.builtinWifiAvailable = wifiNets.isNotEmpty()
         WifiState.vpnSourceInfo = describeSource()
         if (WifiLink.bridging) {
-            try { setUnderlyingNetworks(underlyingNetworks()) } catch (e: Exception) { log(loc("Alt ağ ayarlanamadı: ${e.message}", "Could not set underlying network: ${e.message}")) }
+            try { setUnderlyingNetworks(underlyingNetworks()) } catch (e: Exception) { log(loc("Alt ağ ayarlanamadı: ${e.message}", "Could not set underlying network: ${e.message}", "无法设置底层网络：${e.message}")) }
         }
         WifiState.changed()
     }
@@ -177,14 +177,14 @@ class WifiService : VpnService() {
     /** Ekrandan: uyumluluk modunu aç/kapat. */
     fun setVpnCompat(on: Boolean) {
         NetworkStore.setFlag(this, NetworkStore.OPT_VPN_COMPAT, on)
-        log(loc("VPN uyumluluk modu: ${if (on) "açık" else "kapalı"}", "VPN compatibility mode: ${if (on) "on" else "off"}"))
+        log(loc("VPN uyumluluk modu: ${if (on) "açık" else "kapalı"}", "VPN compatibility mode: ${if (on) "on" else "off"}", "VPN 兼容模式：${if (on) "开" else "关"}"))
         main.post { applyUnderlying() }
     }
 
     /** Ekrandan: VPN kaynağını değiştir. */
     fun setVpnSource(src: String) {
         NetworkStore.setVpnSource(this, src)
-        log(loc("VPN kaynağı: ${describeSource()}", "VPN source: ${describeSource()}"))
+        log(loc("VPN kaynağı: ${describeSource()}", "VPN source: ${describeSource()}", "VPN 来源：${describeSource()}"))
         main.post { applyUnderlying() }
     }
 
@@ -207,7 +207,7 @@ class WifiService : VpnService() {
         try {
             startForeground(NOTIF_ID, buildNotification())
         } catch (e: Exception) {
-            log(loc("Bildirim gösterilemedi: ${e.message}", "Could not show notification: ${e.message}"))
+            log(loc("Bildirim gösterilemedi: ${e.message}", "Could not show notification: ${e.message}", "无法显示通知：${e.message}"))
         }
 
         val f = IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED).apply {
@@ -238,7 +238,7 @@ class WifiService : VpnService() {
     }
 
     override fun onRevoke() {
-        log(loc("VPN izni kaldırıldı", "VPN permission revoked"))
+        log(loc("VPN izni kaldırıldı", "VPN permission revoked", "VPN 权限已被撤销"))
         ctl.post { userDisconnect() }
     }
 
@@ -307,7 +307,7 @@ class WifiService : VpnService() {
                 set(Status.CONNECTING, r.ssid)
                 Wpa2.pmk(password, r.ssid)
             } else {
-                saved?.pmk ?: run { log(loc("Kayıt bulunamadı: ${r.ssid}", "No saved entry: ${r.ssid}")); return@post }
+                saved?.pmk ?: run { log(loc("Kayıt bulunamadı: ${r.ssid}", "No saved entry: ${r.ssid}", "没有已保存的条目：${r.ssid}")); return@post }
             }
             userDisconnected = null
             doConnect(r, pmk, isNew = password != null, autoReconnect = autoReconnect, gen = gen,
@@ -325,7 +325,7 @@ class WifiService : VpnService() {
             userDisconnected = null
             // Aynı ağ için daha önce kaydedilmiş sertifika parmak izi korunur
             if (cred.certPin == null && !resetPin) cred.certPin = NetworkStore.get(this, r.ssid)?.eap?.certPin
-            if (resetPin) log(loc("Sunucu sertifikası kaydı sıfırlandı; yeni sertifika kaydedilecek", "Saved server certificate cleared; the new one will be saved"))
+            if (resetPin) log(loc("Sunucu sertifikası kaydı sıfırlandı; yeni sertifika kaydedilecek", "Saved server certificate cleared; the new one will be saved", "已保存的服务器证书已清除；新证书将被保存"))
             doConnect(r, ByteArray(0), isNew = true, autoReconnect = autoReconnect, gen = gen, eap = cred)
         }
     }
@@ -335,7 +335,7 @@ class WifiService : VpnService() {
         opGen++
         val gen = opGen
         ctl.post {
-            val a = adapter ?: run { WifiState.errors[ssid] = loc("Adaptör hazır değil", "Adapter not ready"); WifiState.changed(); return@post }
+            val a = adapter ?: run { WifiState.errors[ssid] = loc("Adaptör hazır değil", "Adapter not ready", "适配器未就绪"); WifiState.changed(); return@post }
             set(Status.CONNECTING, ssid)
             if (WifiLink.linkUp) endCurrent()
             val pmk = Wpa2.pmk(password, ssid)
@@ -344,7 +344,7 @@ class WifiService : VpnService() {
             WifiState.scanning = false
             val r = WifiState.scan.values.filter { it.ssid == ssid }.maxByOrNull { it.rssi }
             if (r == null) {
-                WifiState.errors[ssid] = loc("Ağ bulunamadı", "No networks found")
+                WifiState.errors[ssid] = loc("Ağ bulunamadı", "No networks found", "未找到网络")
                 set(Status.IDLE, null)
                 return@post
             }
@@ -387,8 +387,8 @@ class WifiService : VpnService() {
             if (!ours) return
             when (intent.action) {
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
-                    log(loc("🔌 Adaptör çıkarıldı", "🔌 Adapter unplugged"))
-                    if (WifiLink.linkUp) WifiLink.linkLost(loc("adaptör çıkarıldı", "adapter unplugged"), usbDetached = true)
+                    log(loc("🔌 Adaptör çıkarıldı", "🔌 Adapter unplugged", "🔌 适配器已拔出"))
+                    if (WifiLink.linkUp) WifiLink.linkLost(loc("adaptör çıkarıldı", "adapter unplugged", "适配器已拔出"), usbDetached = true)
                     else ctl.post { closeAdapter(); if (WifiState.status != Status.OFF) set(Status.NO_ADAPTER) }
                 }
                 UsbManager.ACTION_USB_DEVICE_ATTACHED -> ctl.postDelayed({ ensureAdapter() }, 500)
@@ -419,7 +419,7 @@ class WifiService : VpnService() {
                 val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 usbManager.requestPermission(dev, PendingIntent.getBroadcast(this, 0,
                     Intent(ACTION_USB_PERMISSION).setPackage(packageName), flags))
-                log(loc("USB izni isteniyor", "Requesting USB permission"))
+                log(loc("USB izni isteniyor", "Requesting USB permission", "正在请求 USB 权限"))
             }
             return
         }
@@ -427,7 +427,7 @@ class WifiService : VpnService() {
         adapter = try {
             connector.openAdapter(usbManager, dev)
         } catch (e: Exception) {
-            log(loc("Adaptör açılamadı: ${e.message}", "Could not open adapter: ${e.message}"))
+            log(loc("Adaptör açılamadı: ${e.message}", "Could not open adapter: ${e.message}", "无法打开适配器：${e.message}"))
             null
         }
         if (adapter == null) { set(Status.NO_ADAPTER, null); return }
@@ -449,7 +449,7 @@ class WifiService : VpnService() {
                 val now = System.currentTimeMillis()
                 // Adaptör çıkarıldıysa ve geri gelmediyse VPN'i kapat (telefon mobil veriye döner)
                 if (WifiState.status == Status.RECONNECTING && detachedAt > 0 && now - detachedAt > DETACH_GRACE_MS) {
-                    log(loc("Adaptör geri takılmadı, VPN kapatılıyor", "Adapter not plugged back in, closing VPN"))
+                    log(loc("Adaptör geri takılmadı, VPN kapatılıyor", "Adapter not plugged back in, closing VPN", "适配器未重新插入，正在关闭 VPN"))
                     detachedAt = 0
                     WifiLink.endSession()
                     WifiLink.closeTun()
@@ -458,7 +458,7 @@ class WifiService : VpnService() {
                 // Uzun süre adaptör yoksa servisi kapat (adaptör takılınca yeniden başlar)
                 if (adapter == null && !WifiLink.bridging && WifiState.status != Status.RECONNECTING &&
                     noAdapterSince > 0 && now - noAdapterSince > NO_ADAPTER_STOP_MS && uiVisible == 0) {
-                    log(loc("Adaptör yok, servis duruyor", "No adapter, stopping service"))
+                    log(loc("Adaptör yok, servis duruyor", "No adapter, stopping service", "无适配器，正在停止服务"))
                     stopSelf()
                     return
                 }
@@ -484,7 +484,7 @@ class WifiService : VpnService() {
                     else -> {}
                 }
             } catch (e: Exception) {
-                log(loc("Kontrol hatası: ${e.message}", "Control error: ${e.message}"))
+                log(loc("Kontrol hatası: ${e.message}", "Control error: ${e.message}", "控制错误：${e.message}"))
             }
             ctl.postDelayed(this, 2000)
         }
@@ -507,7 +507,7 @@ class WifiService : VpnService() {
             if (want) { WifiLink.sendSmPowerSave(true); radio.setPowerSave(true) }
             else { radio.setPowerSave(false); WifiLink.sendSmPowerSave(false) }
         } catch (e: Exception) {
-            log(loc("Tasarruf modu değiştirilemedi: ${e.message}", "Could not change power saving: ${e.message}"))
+            log(loc("Tasarruf modu değiştirilemedi: ${e.message}", "Could not change power saving: ${e.message}", "无法更改省电设置：${e.message}"))
         }
     }
 
@@ -516,7 +516,7 @@ class WifiService : VpnService() {
         val now = System.currentTimeMillis()
         if (now - lastAdapterReset < 60_000) return false
         lastAdapterReset = now
-        log(loc("🔄 Adaptör yeniden başlatılıyor ($why)", "🔄 Restarting adapter ($why)"))
+        log(loc("🔄 Adaptör yeniden başlatılıyor ($why)", "🔄 Restarting adapter ($why)", "🔄 正在重启适配器（$why）"))
         closeAdapter()
         return true
     }
@@ -558,7 +558,7 @@ class WifiService : VpnService() {
                 Thread.sleep(if (ch <= 14) 45 else 35)
             }
         } catch (e: Exception) {
-            log(loc("Arka plan tarama hatası: ${e.message}", "Background scan error: ${e.message}"))
+            log(loc("Arka plan tarama hatası: ${e.message}", "Background scan error: ${e.message}", "后台扫描错误：${e.message}"))
         } finally {
             try { a.radio.setChannel(s.channel) } catch (_: Exception) {}
             WifiLink.offChannel = false
@@ -582,7 +582,7 @@ class WifiService : VpnService() {
             .maxByOrNull { it.rssi + if (it.is5GHz) 8 else 0 }   // benzer güçte 5 GHz'i tercih et
             ?: return
         val n = saved.first { it.ssid == best.ssid }
-        log(loc("Otomatik bağlanılıyor: ${best.ssid}", "Auto-connecting: ${best.ssid}"))
+        log(loc("Otomatik bağlanılıyor: ${best.ssid}", "Auto-connecting: ${best.ssid}", "正在自动连接：${best.ssid}"))
         doConnect(best, n.pmk, isNew = false, autoReconnect = n.autoConnect, gen = opGen, eap = n.eap)
     }
 
@@ -596,7 +596,7 @@ class WifiService : VpnService() {
     private fun doConnect(r: ScanResult, pmk: ByteArray, isNew: Boolean, autoReconnect: Boolean,
                           gen: Int, hidden: Boolean = false, eap: EapCredentials? = null) {
         val a = adapter ?: run {
-            WifiState.errors[r.ssid] = loc("Adaptör hazır değil", "Adapter not ready"); set(Status.NO_ADAPTER, null); return
+            WifiState.errors[r.ssid] = loc("Adaptör hazır değil", "Adapter not ready", "适配器未就绪"); set(Status.NO_ADAPTER, null); return
         }
         if (WifiLink.linkUp) endCurrent()
         WifiState.errors.remove(r.ssid)
@@ -606,7 +606,7 @@ class WifiService : VpnService() {
             val j = c.join(a.radio, r, pmk, eap)
             if (eap != null && eap.pinCert && eap.certPin == null && j.eapCertPin != null) {
                 eap.certPin = j.eapCertPin
-                log(loc("Sunucu sertifikası bu ağ için kaydedildi", "Server certificate saved for this network"))
+                log(loc("Sunucu sertifikası bu ağ için kaydedildi", "Server certificate saved for this network", "已为此网络保存服务器证书"))
             }
             set(Status.OBTAINING_IP, r.ssid)
             val d = c.dhcp(a.radio, r.bssid, r.channel)
@@ -634,28 +634,28 @@ class WifiService : VpnService() {
             }
             establishVpn()
             set(Status.CONNECTED, r.ssid)
-            log(loc("✅ Bağlandı: ${r.ssid} (${Net.ipToString(d.ip)})", "✅ Connected: ${r.ssid} (${Net.ipToString(d.ip)})"))
+            log(loc("✅ Bağlandı: ${r.ssid} (${Net.ipToString(d.ip)})", "✅ Connected: ${r.ssid} (${Net.ipToString(d.ip)})", "✅ 已连接：${r.ssid}（${Net.ipToString(d.ip)}）"))
         } catch (e: JoinException) {
             log("❌ ${r.ssid}: ${e.message}")
             when (e.kind) {
                 JoinException.Kind.CANCELLED -> {}
                 JoinException.Kind.WRONG_PASSWORD -> {
-                    WifiState.errors[r.ssid] = if (eap != null) loc("Kullanıcı adı veya şifre yanlış", "Wrong username or password") else loc("Kimlik doğrulama sorunu", "Authentication problem")
+                    WifiState.errors[r.ssid] = if (eap != null) loc("Kullanıcı adı veya şifre yanlış", "Wrong username or password", "用户名或密码错误") else loc("Kimlik doğrulama sorunu", "Authentication problem", "身份验证问题")
                     if (!isNew) NetworkStore.update(this, r.ssid) { it.authFailed = true }
                 }
-                JoinException.Kind.NO_IP -> WifiState.errors[r.ssid] = loc("IP adresi alınamadı", "Could not get an IP address")
-                else -> WifiState.errors[r.ssid] = e.message ?: loc("Bağlanılamadı", "Could not connect")
+                JoinException.Kind.NO_IP -> WifiState.errors[r.ssid] = loc("IP adresi alınamadı", "Could not get an IP address", "无法获取 IP 地址")
+                else -> WifiState.errors[r.ssid] = e.message ?: loc("Bağlanılamadı", "Could not connect", "无法连接")
             }
             if (gen == opGen) {
                 set(Status.IDLE, null)
                 // Router hiç cevap vermiyorsa sorun çoğu zaman adaptörün takılmasıdır:
                 // söküp takmak yerine yazılımla baştan başlatıp bir kez daha dene.
                 if ((e.kind == JoinException.Kind.TIMEOUT || e.kind == JoinException.Kind.NO_IP) &&
-                    resetAdapterIfStuck(loc("router cevap vermedi", "router did not respond"))) ensureAdapter()
+                    resetAdapterIfStuck(loc("router cevap vermedi", "router did not respond", "路由器无响应"))) ensureAdapter()
             }
         } catch (e: Exception) {
             log("❌ ${r.ssid}: ${e.message}")
-            WifiState.errors[r.ssid] = loc("Bağlanılamadı", "Could not connect")
+            WifiState.errors[r.ssid] = loc("Bağlanılamadı", "Could not connect", "无法连接")
             // Adaptör hata verdiyse yeniden açılsın
             closeAdapter()
             set(Status.IDLE, null)
@@ -668,7 +668,7 @@ class WifiService : VpnService() {
         if (WifiLink.bridging && WifiLink.vpnIp?.contentEquals(s.ip) == true) return   // aynı IP: VPN devam
         if (VpnService.prepare(this) != null) {
             WifiState.vpnPermissionNeeded = true
-            log(loc("VPN izni gerekli — uygulamayı açın", "VPN permission required — open the app"))
+            log(loc("VPN izni gerekli — uygulamayı açın", "VPN permission required — open the app", "需要 VPN 权限 — 请打开应用"))
             WifiState.changed()
             return
         }
@@ -684,7 +684,7 @@ class WifiService : VpnService() {
         // indirmeleri ve bazı uygulamalar bu yüzden bekler. Biz sınırsız Wi-Fi'ız.
         if (Build.VERSION.SDK_INT >= 29) b.setMetered(false)
         b.setUnderlyingNetworks(baseUnderlying())
-        val tun = try { b.establish() } catch (e: Exception) { log(loc("VPN hatası: ${e.message}", "VPN error: ${e.message}")); null }
+        val tun = try { b.establish() } catch (e: Exception) { log(loc("VPN hatası: ${e.message}", "VPN error: ${e.message}", "VPN 错误：${e.message}")); null }
         if (tun == null) {
             WifiState.vpnPermissionNeeded = true
             WifiState.changed()
@@ -692,7 +692,7 @@ class WifiService : VpnService() {
         }
         WifiLink.startBridge(tun)
         main.post { applyUnderlying() }
-        log(loc("VPN açıldı · kaynak: ${describeSource()}", "VPN up · source: ${describeSource()}"))
+        log(loc("VPN açıldı · kaynak: ${describeSource()}", "VPN up · source: ${describeSource()}", "VPN 已启动 · 来源：${describeSource()}"))
     }
 
     private fun userDisconnect() {
@@ -737,18 +737,18 @@ class WifiService : VpnService() {
             reconnectAttempts = 0
             establishVpn()
             set(Status.CONNECTED, t.ssid)
-            log(loc("✅ Yeniden bağlandı (#${WifiLink.reconnects})", "✅ Reconnected (#${WifiLink.reconnects})"))
+            log(loc("✅ Yeniden bağlandı (#${WifiLink.reconnects})", "✅ Reconnected (#${WifiLink.reconnects})", "✅ 已重新连接（#${WifiLink.reconnects}）"))
         } catch (e: Exception) {
-            log(loc("Yeniden bağlanma denemesi başarısız: ${e.message}", "Reconnect attempt failed: ${e.message}"))
+            log(loc("Yeniden bağlanma denemesi başarısız: ${e.message}", "Reconnect attempt failed: ${e.message}", "重连尝试失败：${e.message}"))
             if (reconnectAttempts >= 6) {
-                log(loc("Yeniden bağlanılamadı, VPN kapatılıyor", "Could not reconnect, closing VPN"))
+                log(loc("Yeniden bağlanılamadı, VPN kapatılıyor", "Could not reconnect, closing VPN", "无法重新连接，正在关闭 VPN"))
                 endCurrent()
                 WifiLink.closeTun()
                 set(Status.IDLE, null)
             } else {
                 if (reconnectAttempts == 2 || reconnectAttempts == 4) {
                     lastAdapterReset = 0L
-                    resetAdapterIfStuck(loc("yeniden bağlanılamıyor", "cannot reconnect"))
+                    resetAdapterIfStuck(loc("yeniden bağlanılamıyor", "cannot reconnect", "无法重新连接"))
                     ctl.postDelayed({ if (WifiState.status == Status.RECONNECTING) ensureAdapter() }, 1000)
                     return
                 }
@@ -768,9 +768,9 @@ class WifiService : VpnService() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, loc("USB Wi-Fi bağlantısı", "USB Wi-Fi connection"),
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_ID, loc("USB Wi-Fi bağlantısı", "USB Wi-Fi connection", "USB Wi-Fi 连接"),
                 NotificationManager.IMPORTANCE_LOW))
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_MIN, loc("USB Wi-Fi (gizli)", "USB Wi-Fi (hidden)"),
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_MIN, loc("USB Wi-Fi (gizli)", "USB Wi-Fi (hidden)", "USB Wi-Fi（已隐藏）"),
                 NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) })
         }
     }
@@ -799,16 +799,16 @@ class WifiService : VpnService() {
     private fun buildNotification(): Notification {
         val ssid = WifiState.currentSsid ?: ""
         val (title, text) = when (WifiState.status) {
-            Status.CONNECTED -> loc("Bağlı: $ssid", "Connected: $ssid") to (if (WifiState.vpnPermissionNeeded) loc("VPN izni için dokunun", "Tap to grant VPN permission")
+            Status.CONNECTED -> loc("Bağlı: $ssid", "Connected: $ssid", "已连接：$ssid") to (if (WifiState.vpnPermissionNeeded) loc("VPN izni için dokunun", "Tap to grant VPN permission", "点按以授予 VPN 权限")
                 else if (quietNotification()) "" else "↓ %.0f KB/s  ↑ %.0f KB/s".format(downKBs, upKBs))
-            Status.CONNECTING -> loc("Bağlanıyor: $ssid", "Connecting: $ssid") to ""
-            Status.OBTAINING_IP -> loc("IP adresi alınıyor: $ssid", "Getting IP address: $ssid") to ""
-            Status.RECONNECTING -> loc("Yeniden bağlanıyor: $ssid", "Reconnecting: $ssid") to
-                (if (adapter == null) loc("Adaptör bekleniyor", "Waiting for adapter") else "")
-            Status.IDLE -> loc("Bağlı değil", "Not connected") to loc("Kullanılabilir ağlar için dokunun", "Tap for available networks")
-            Status.STARTING -> loc("Adaptör hazırlanıyor", "Preparing adapter") to ""
-            Status.OFF -> loc("Wi-Fi kapalı", "Wi-Fi off") to ""
-            Status.NO_ADAPTER -> loc("Adaptör takılı değil", "Adapter not plugged in") to ""
+            Status.CONNECTING -> loc("Bağlanıyor: $ssid", "Connecting: $ssid", "正在连接：$ssid") to ""
+            Status.OBTAINING_IP -> loc("IP adresi alınıyor: $ssid", "Getting IP address: $ssid", "正在获取 IP 地址：$ssid") to ""
+            Status.RECONNECTING -> loc("Yeniden bağlanıyor: $ssid", "Reconnecting: $ssid", "正在重新连接：$ssid") to
+                (if (adapter == null) loc("Adaptör bekleniyor", "Waiting for adapter", "等待适配器") else "")
+            Status.IDLE -> loc("Bağlı değil", "Not connected", "未连接") to loc("Kullanılabilir ağlar için dokunun", "Tap for available networks", "点按查看可用网络")
+            Status.STARTING -> loc("Adaptör hazırlanıyor", "Preparing adapter", "正在准备适配器") to ""
+            Status.OFF -> loc("Wi-Fi kapalı", "Wi-Fi off", "Wi-Fi 已关") to ""
+            Status.NO_ADAPTER -> loc("Adaptör takılı değil", "Adapter not plugged in", "适配器未插入") to ""
         }
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE)
@@ -825,7 +825,7 @@ class WifiService : VpnService() {
         if (!quiet && WifiState.status in listOf(Status.CONNECTED, Status.CONNECTING, Status.OBTAINING_IP, Status.RECONNECTING)) {
             val stop = PendingIntent.getService(this, 1,
                 Intent(this, WifiService::class.java).setAction(ACTION_DISCONNECT), PendingIntent.FLAG_IMMUTABLE)
-            b.addAction(Notification.Action.Builder(null, loc("Bağlantıyı kes", "Disconnect"), stop).build())
+            b.addAction(Notification.Action.Builder(null, loc("Bağlantıyı kes", "Disconnect", "断开连接"), stop).build())
         }
         return b.build()
     }

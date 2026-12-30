@@ -1,5 +1,7 @@
 # USB Wi-Fi
 
+> **中文版 fork**：本仓库为 [berkk-05/usb_wifi](https://github.com/berkk-05/usb_wifi) 的 fork，新增简体中文界面（系统为中文时自动中文，也可在应用内「语言 / Language」手动切换）。仅支持 Ralink **RT3572** 芯片网卡，Android 8.0+。APK 见 [Releases](../../releases)。遵循原项目 GPL-2.0 许可。
+
 <p align="center"><img src="docs/demo.gif" width="300" alt="Demo: no SIM, built-in Wi-Fi off — connecting through the USB adapter and running a speed test"></p>
 
 <p align="center"><i>No SIM, built-in Wi-Fi off: connected through the USB adapter · <a href="docs/demo.mp4">video</a></i></p>
